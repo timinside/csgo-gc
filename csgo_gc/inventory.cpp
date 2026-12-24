@@ -446,7 +446,7 @@ CSOEconItem &Inventory::CreateItem(uint32_t defIndex, ItemOrigin origin, Unackno
 
 void Inventory::ReadFromFile()
 {
-    KeyValue inventoryKey{ \"inventory\" };
+    KeyValue inventoryKey{ "inventory" };
     const KeyValueFileResult result = inventoryKey.ParseFromFileDetailed(m_storagePath.c_str());
     if (result == KeyValueFileResult::NotFound)
     {
@@ -457,10 +457,10 @@ void Inventory::ReadFromFile()
     {
         m_saveEnabled = false;
 
-        const char *reason = result == KeyValueFileResult::Empty ? \"file is empty\"
-            : result == KeyValueFileResult::ReadError ? \"file could not be read\"
-            : \"file has invalid KeyValues syntax\";
-        Platform::Print(\"Inventory: refusing to overwrite %s because %s\n\", m_storagePath.c_str(), reason);
+        const char *reason = result == KeyValueFileResult::Empty ? "file is empty"
+            : result == KeyValueFileResult::ReadError ? "file could not be read"
+            : "file has invalid KeyValues syntax";
+        Platform::Print("Inventory: refusing to overwrite %s because %s\n", m_storagePath.c_str(), reason);
         return;
     }
 
@@ -469,12 +469,12 @@ void Inventory::ReadFromFile()
 
 void Inventory::ReadFromString(const std::string &data)
 {
-    KeyValue inventoryKey{ \"inventory\" };
+    KeyValue inventoryKey{ "inventory" };
     const KeyValueFileResult result = inventoryKey.ParseFromString(data);
     if (result != KeyValueFileResult::Success)
     {
         m_saveEnabled = false;
-        Platform::Print(\"Inventory: refusing to overwrite %s because server inventory is invalid\n\",
+        Platform::Print("Inventory: refusing to overwrite %s because server inventory is invalid\n",
             m_storagePath.c_str());
         return;
     }
@@ -729,7 +729,6 @@ void Inventory::ReadItem(const KeyValue &itemKey, CSOEconItem &item) const
             equipped->set_new_slot(FromString<uint32_t>(equippedKey.String()));
         }
     }
-}
 }
 bool Inventory::WriteToFile() const
 {
