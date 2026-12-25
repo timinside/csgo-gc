@@ -2174,6 +2174,7 @@ void ClientGC::OnClientHello(GCMessageRead &messageRead)
         CMsgConnectionStatus status;
         status.set_status(GCConnectionStatus_NO_SESSION);
         SendMessageToGame(false, k_EMsgGCClientConnectionStatus, status);
+        Platform::Print("Updates: sent NO_SESSION\n");
     }
 
     // send all ranks here as well, it's a bit back and forth with real gc
