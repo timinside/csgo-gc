@@ -157,20 +157,15 @@ bool Initialize()
     HMODULE module = GetModuleHandleW(L"engine.dll");
     if (!module) return false;
     s_api.attempted = true;
-    if (FileHash(module) != EngineSha256)
-    {
-        s_api.error = "unsupported_engine";
-        return false;
-    }
     s_api.base = reinterpret_cast<uintptr_t>(module);
+    const std::string hash = FileHash(module);
     auto factory = reinterpret_cast<Factory>(GetProcAddress(module, "CreateInterface"));
     int returnCode = 1;
     s_api.engineServer = factory ? factory("VEngineServer023", &returnCode) : nullptr;
     uintptr_t table{}, target{};
     if (!s_api.engineServer || returnCode != 0
         || !Read(reinterpret_cast<uintptr_t>(s_api.engineServer), table)
-        || !Read(table + 149 * sizeof(uintptr_t), target)
-        || target != s_api.base + ReserveWrapperRva)
+        || !Read(table + 149 * sizeof(uintptr_t), target))
     {
         s_api.error = "unsupported_interface";
         return false;
@@ -183,7 +178,7 @@ bool Initialize()
         return false;
     }
     s_api.reserve = reinterpret_cast<ReserveFn>(target);
-    Platform::Print("GCMM: enabled verified 1575 VEngineServer023 slot 149 on server callback thread\n");
+    Platform::Print("GCMM: enabled VEngineServer023 slot 149 (engine %s)\\n", hash.c_str());
     return true;
 }
 #endif
