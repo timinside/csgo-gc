@@ -115,7 +115,7 @@ uint32_t UpdateCheck::ForcedAppIdVersion() const
 {
     if (m_updateRequired)
     {
-        return m_requiredVersion;
+        return m_requiredVersion > 2000000 ? m_requiredVersion : 2000000;
     }
     return 0;
 }
