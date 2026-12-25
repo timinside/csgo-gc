@@ -2152,8 +2152,9 @@ void ClientGC::OnClientHello(GCMessageRead &messageRead)
     // however we have everything at our fingertips so send it right away
     SendMessageToGame(false, k_EMsgGCCStrike15_v2_MatchmakingGC2ClientHello, mmHello);
 
-    if (ServiceState::Instance().ConnectionError())
+    if (ServiceState::Instance().ConnectionError() && !m_serviceBlockReported)
     {
+        m_serviceBlockReported = true;
         CMsgConnectionStatus status;
         status.set_status(GCConnectionStatus_NO_SESSION);
         SendMessageToGame(false, k_EMsgGCClientConnectionStatus, status);
