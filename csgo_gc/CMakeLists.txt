@@ -180,6 +180,8 @@ if (BUILD_TESTING)
     target_precompile_headers(gc_message_tests PRIVATE stdafx.h)
     target_link_libraries(gc_message_tests PRIVATE
         legacy_tournaments
+        MbedTLS::mbedtls
+        MbedTLS::mbedx509
         MbedTLS::mbedcrypto
         csgo_gc_protobufs
         steam_api
