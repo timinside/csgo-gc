@@ -9,14 +9,11 @@
 #include <utility>
 #include <vector>
 
-// Minimal launcher-side option parsing. This must stay independent of csgo_gc
-// because the launcher decides whether to load csgo_gc.dll at all.
 namespace GCLaunch
 {
 
 struct Options
 {
-    // -1 = not specified on the command line, 0 = /nogc, 1 = /gc
     int gcOverride{ -1 };
 };
 
@@ -59,8 +56,6 @@ inline bool IsGcFlag(std::string_view token, int &gcOverride)
     return false;
 }
 
-// Removes recognized flags from a Windows command line (which does not include
-// the executable name) and preserves the remaining tokens in order.
 inline Options ParseWindowsCommandLine(std::string &commandLine)
 {
     struct Token
@@ -127,7 +122,6 @@ inline Options ParseWindowsCommandLine(std::string &commandLine)
     return options;
 }
 
-// Removes recognized flags from argv, keeping argv[0] untouched.
 inline Options ParseArguments(int argc, char **argv, std::vector<std::string> &filtered)
 {
     Options options;
@@ -149,8 +143,6 @@ inline Options ParseArguments(int argc, char **argv, std::vector<std::string> &f
     return options;
 }
 
-// Reads the top-level "enable_csgo_gc" key from csgo_gc/config.txt.
-// Returns 1 when the file or key is missing, preserving existing behavior.
 inline int ReadEnableCsgoGcDefault(const char *path)
 {
     FILE *file = std::fopen(path, "rb");
@@ -173,7 +165,6 @@ inline int ReadEnableCsgoGcDefault(const char *path)
     }
     std::fclose(file);
 
-    // Strip // comments outside of quoted strings.
     std::string stripped;
     stripped.reserve(data.size());
     bool inQuotes = false;
@@ -293,4 +284,4 @@ inline bool ShouldLoadGc(const std::string &commandLine, const char *configPath 
     return ReadEnableCsgoGcDefault(configPath) != 0;
 }
 
-} // namespace GCLaunch
+}

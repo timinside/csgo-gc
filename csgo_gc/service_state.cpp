@@ -5,8 +5,6 @@
 
 namespace
 {
-// Final legacy CS:GO client build is 1575. Any required_appid_version above it
-// makes the archived client show "Update the game to continue playing".
 constexpr uint32_t MinimumTriggeringAppIdVersion = 1576;
 }
 

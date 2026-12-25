@@ -141,9 +141,6 @@ GCConfig::GCConfig()
         }
     }
 }
-
-// Startup-only: called before GC threads and Inventory exist, so all existing
-// GetConfig().m_* readers automatically observe the selected server's profile.
 void ApplyServiceProfile(const ServiceProfile &profile)
 {
     GCConfig &config = const_cast<GCConfig &>(GetConfig());

@@ -172,7 +172,6 @@ bool ParseHttpResponse(const std::string &response, int &status, std::string &bo
 
     const size_t lineEnd = headers.find("\r\n");
     const std::string statusLine = headers.substr(0, lineEnd == std::string::npos ? headers.size() : lineEnd);
-    // HTTP/1.1 200 ...
     const size_t firstSpace = statusLine.find(' ');
     if (firstSpace == std::string::npos) return false;
     const size_t secondSpace = statusLine.find(' ', firstSpace + 1);
@@ -187,7 +186,6 @@ bool ParseHttpResponse(const std::string &response, int &status, std::string &bo
         return false;
     }
 
-    // Minimal header parse for Transfer-Encoding: chunked.
     std::string lowerHeaders = headers;
     std::transform(lowerHeaders.begin(), lowerHeaders.end(), lowerHeaders.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
     if (lowerHeaders.find("transfer-encoding: chunked") != std::string::npos)
@@ -254,8 +252,6 @@ bool LoadCaCerts(mbedtls_x509_crt &cacert)
     bool loaded = false;
 #ifdef _WIN32
     LoadWindowsRootCerts(cacert);
-    // Consider it loaded if parse added certs; mbedtls doesn't expose count easily,
-    // but trying a TLS handshake will fail closed if empty.
     loaded = true;
 #else
     const char *paths[] = {
@@ -325,7 +321,6 @@ bool HttpsGet(const ServiceHttp::Url &url, const std::string &bearerToken,
         {
             break;
         }
-        // Best-effort timeout.
         mbedtls_net_usleep(0);
 
         if (mbedtls_ssl_config_defaults(&conf, MBEDTLS_SSL_IS_CLIENT,
@@ -412,7 +407,7 @@ cleanup:
 
 ServiceHttp::GetFn g_override = nullptr;
 
-} // namespace
+}
 
 namespace ServiceHttp
 {
@@ -500,7 +495,7 @@ bool Get(const std::string &url, const std::string &bearerToken,
     return PlatformHttpGet(url, bearerToken, body, timeoutSeconds);
 }
 
-} // namespace ServiceHttp
+}
 
 bool PlatformHttpGet(const std::string &url, const std::string &bearerToken,
     std::string &body, int timeoutSeconds)

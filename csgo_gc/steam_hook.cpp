@@ -758,8 +758,6 @@ public:
                 return;
             }
 
-            // #174/#175: resolve server profile and update policy before the GC and
-            // inventory are constructed. Startup-only (MVP) so no background thread.
             ServiceClient::Initialize(steamId);
 
             s_clientGC = new GCWrapper<ClientGC, NetworkingClient>{

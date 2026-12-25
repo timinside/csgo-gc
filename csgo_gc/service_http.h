@@ -22,10 +22,9 @@ using GetFn = bool (*)(const std::string &url, const std::string &bearerToken,
 bool Get(const std::string &url, const std::string &bearerToken,
     std::string &body, int timeoutSeconds);
 
-// Test hook; production always uses PlatformHttpGet.
 void SetOverride(GetFn fn);
 
-} // namespace ServiceHttp
+}
 
 bool PlatformHttpGet(const std::string &url, const std::string &bearerToken,
     std::string &body, int timeoutSeconds);

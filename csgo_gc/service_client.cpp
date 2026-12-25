@@ -63,7 +63,6 @@ std::optional<std::string> FindJsonString(std::string_view json, std::string_vie
 
 std::optional<int64_t> FindJsonInt(std::string_view json, std::string_view key)
 {
-    // Search including nested objects by simple key scan; callers use specific keys.
     const std::string needle = "\"" + std::string{ key } + "\"";
     size_t pos = json.find(needle);
     if (pos == std::string_view::npos) return std::nullopt;
@@ -131,7 +130,6 @@ std::string ExtractObject(std::string_view json, std::string_view key)
 void ApplyProfileJson(const std::string &json)
 {
     ServiceProfile profile;
-    // defaults preserved from config when field missing
     const GCConfig &cfg = GetConfig();
     profile.primeStatus = cfg.m_primeStatus;
     profile.vacBanned = cfg.m_vacBanned;
@@ -197,7 +195,6 @@ bool ParseVersionResponse(const std::string &body, uint32_t &version)
 std::string BuildUrl(const std::string &base, uint64_t steamId)
 {
     std::string url = base;
-    // Replace {steamid} placeholder if present.
     const std::string needle = "{steamid}";
     size_t pos = url.find(needle);
     if (pos != std::string::npos)
@@ -205,7 +202,6 @@ std::string BuildUrl(const std::string &base, uint64_t steamId)
         url.replace(pos, needle.size(), std::to_string(steamId));
         return url;
     }
-    // Append ?steamid=... or &steamid=...
     url.push_back(url.find('?') == std::string::npos ? '?' : '&');
     url += "steamid=";
     url += std::to_string(steamId);
@@ -225,7 +221,7 @@ const GCConfig::ServerEntry *SelectServer(const GCConfig &config)
     return selected;
 }
 
-} // namespace
+}
 
 namespace ServiceClient
 {
@@ -239,7 +235,6 @@ void Initialize(uint64_t steamId)
     const bool hasUpdatesServer = !config.m_updatesServerUrl.empty();
     const bool hasServers = !config.m_servers.empty();
 
-    // #175: version check
     if (hasUpdatesServer)
     {
         ServiceVersionState version;
@@ -259,7 +254,6 @@ void Initialize(uint64_t steamId)
             }
             else
             {
-                // Unparseable response is treated as unreachable/fail-closed.
                 Platform::Print("Service: updates server response was invalid, blocking\n");
             }
         }
@@ -268,7 +262,6 @@ void Initialize(uint64_t steamId)
             Platform::Print("Service: updates server unreachable, blocking\n");
         }
 
-        // Fail-closed: if enforced but not online, block.
         if (!version.online)
         {
             state.SetConnectionError(true);
@@ -276,7 +269,6 @@ void Initialize(uint64_t steamId)
         state.SetVersion(version);
     }
 
-    // #174: server profile + inventory
     if (hasServers)
     {
         const GCConfig::ServerEntry *server = SelectServer(config);
@@ -300,7 +292,6 @@ void Initialize(uint64_t steamId)
         state.SetProfileActive(true, server->name);
         Platform::Print("Service: loaded profile from '%s'\n", server->name.c_str());
 
-        // Inventory: separate URL (config inventory_url, or JSON inventory_url), else embedded VDF.
         std::string inventoryUrl = server->inventoryUrl;
         if (inventoryUrl.empty())
         {
@@ -323,16 +314,13 @@ void Initialize(uint64_t steamId)
         }
         else
         {
-            // Support inline inventory VDF as JSON string "inventory_vdf".
             if (auto inv = FindJsonString(body, "inventory_vdf"))
             {
                 state.SetInventoryData(*inv);
             }
-            // If no inventory is provided by server, keep local inventory (not blocking).
         }
     }
 
-    // Offline mode when nothing configured: do nothing, preserve existing behavior.
 }
 
-} // namespace ServiceClient
+}

@@ -7,15 +7,14 @@
 
 struct ServiceVersionState
 {
-    bool enforced{ false }; // updates_server configured
-    bool online{ false };   // last version fetch succeeded
+    bool enforced{ false };
+    bool online{ false };
     uint32_t requiredVersion{ 0 };
     uint32_t localVersion{ 0 };
 
     bool Outdated() const { return enforced && online && localVersion < requiredVersion; }
 };
 
-// Startup-resolved state shared between the service client and ClientGC.
 class ServiceState
 {
 public:
@@ -33,7 +32,6 @@ public:
     bool ProfileActive() const;
     std::string ProfileName() const;
     std::string InventoryData() const;
-    // Value to advertise in required_appid_version when an update is required.
     uint32_t ForcedAppIdVersion() const;
 
 private:
