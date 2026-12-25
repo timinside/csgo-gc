@@ -86,6 +86,7 @@ void TestConfigDefault()
     char *argvOn[] = { arg0, arg2 };
     Check(!GCLaunch::ShouldLoadGc(2, argvOn, path), "/nogc overrides enabled config");
 
+    WriteConfig(path, "\"enable_csgo_gc\" \"0\"\n");
     Check(!GCLaunch::ShouldLoadGc(std::string{ "+map de_dust2" }, path), "windows no-flag respects config");
 
     std::remove(path);

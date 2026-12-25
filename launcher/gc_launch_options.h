@@ -96,6 +96,7 @@ inline Options ParseWindowsCommandLine(std::string &commandLine)
             if (ch == '"')
             {
                 inQuotes = !inQuotes;
+                text.push_back(ch);
                 ++i;
                 continue;
             }
@@ -114,19 +115,13 @@ inline Options ParseWindowsCommandLine(std::string &commandLine)
     }
 
     std::string result;
-    for (const Token &token : tokens)
+    for (size_t t = 0; t < tokens.size(); t++)
     {
-        result.append(token.leading);
-        if (token.text.find_first_of(" \t") != std::string::npos)
+        if (t > 0)
         {
-            result.push_back('"');
-            result.append(token.text);
-            result.push_back('"');
+            result.append(tokens[t].leading);
         }
-        else
-        {
-            result.append(token.text);
-        }
+        result.append(tokens[t].text);
     }
     commandLine = std::move(result);
     return options;
