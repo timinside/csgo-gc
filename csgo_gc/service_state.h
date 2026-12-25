@@ -31,8 +31,8 @@ public:
     bool UpdateRequired() const;
     bool Blocked() const { return ConnectionError() || UpdateRequired(); }
     bool ProfileActive() const;
-    const std::string &ProfileName() const;
-    const std::string &InventoryData() const;
+    std::string ProfileName() const;
+    std::string InventoryData() const;
     // Value to advertise in required_appid_version when an update is required.
     uint32_t ForcedAppIdVersion() const;
 
