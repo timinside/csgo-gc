@@ -35,8 +35,8 @@
 "destroy_used_items"	"1"
 
 // launcher-side: 1 (default) loads csgo_gc.dll and installs the local GC.
-// 0 skips loading the GC (vanilla mode). Command-line flags /gc and /nogc
-// override this value.
+// 0 skips loading the GC (vanilla mode). Command-line flags -gc and -nogc
+// (also /gc and /nogc) override this value.
 "enable_csgo_gc"	"1"
 
 // local GC version reported to updates_server (#175). Keep in sync with your deployment.
