@@ -2162,12 +2162,6 @@ void ClientGC::OnClientHello(GCMessageRead &messageRead)
     CMsgClientWelcome clientWelcome;
     BuildClientWelcome(clientWelcome, hello, csWelcome, mmHello);
 
-    SendMessageToGame(false, k_EMsgGCClientWelcome, clientWelcome);
-
-    // the real gc sends this a bit later when it has more info to put on it
-    // however we have everything at our fingertips so send it right away
-    SendMessageToGame(false, k_EMsgGCCStrike15_v2_MatchmakingGC2ClientHello, mmHello);
-
     if (UpdateCheck::Instance().ConnectionError() && !m_updateBlockReported)
     {
         m_updateBlockReported = true;
@@ -2175,6 +2169,19 @@ void ClientGC::OnClientHello(GCMessageRead &messageRead)
         status.set_status(GCConnectionStatus_NO_SESSION);
         SendMessageToGame(false, k_EMsgGCClientConnectionStatus, status);
         Platform::Print("Updates: sent NO_SESSION\n");
+    }
+
+    SendMessageToGame(false, k_EMsgGCClientWelcome, clientWelcome);
+
+    // the real gc sends this a bit later when it has more info to put on it
+    // however we have everything at our fingertips so send it right away
+    SendMessageToGame(false, k_EMsgGCCStrike15_v2_MatchmakingGC2ClientHello, mmHello);
+
+    if (UpdateCheck::Instance().ConnectionError())
+    {
+        CMsgConnectionStatus status;
+        status.set_status(GCConnectionStatus_NO_SESSION);
+        SendMessageToGame(false, k_EMsgGCClientConnectionStatus, status);
     }
 
     // send all ranks here as well, it's a bit back and forth with real gc
