@@ -92,7 +92,7 @@ void TestConfigDefault()
     std::remove(path);
 }
 
-}
+} // namespace
 
 int main()
 {

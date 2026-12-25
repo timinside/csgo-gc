@@ -274,8 +274,6 @@ private:
     CSOEconItem &CreateItem(uint32_t defIndex, ItemOrigin origin, UnacknowledgedType unacknowledgedType);
 
     void ReadFromFile();
-    void ReadFromString(const std::string &data);
-    void LoadFromKeyValue(const KeyValue &inventoryKey);
     void ReadItem(const KeyValue &itemKey, CSOEconItem &item) const;
     void DeduplicateStatsSubscriptions();
     void LogInventoryConsistency() const;
@@ -349,6 +347,4 @@ private:
     std::unordered_set<uint64_t> m_clientCacheItemIds;
     bool m_clientCacheSubscribed{};
     bool m_saveEnabled{ true };
-    bool m_serverInventory{ false };
-    std::string m_storagePath;
 };

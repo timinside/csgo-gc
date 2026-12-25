@@ -49,7 +49,6 @@ public:
 
     bool ParseFromFile(const char *path);
     KeyValueFileResult ParseFromFileDetailed(const char *path);
-    KeyValueFileResult ParseFromString(std::string_view data);
     bool WriteToFile(const char *path);
 
     void BinaryWriteToString(std::string &buffer);

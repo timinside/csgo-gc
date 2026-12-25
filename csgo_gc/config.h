@@ -4,32 +4,11 @@
 #include "item_schema.h" // rarity constants
 #include "music_kit.h"
 
-#include <string>
-#include <vector>
-
 struct RarityWeight
 {
     uint32_t rarity;
     float weight;
 };
-struct ServiceProfile
-{
-    bool primeStatus{ true };
-    bool vacBanned{ false };
-    int commendedFriendly{ 0 };
-    int commendedTeaching{ 0 };
-    int commendedLeader{ 0 };
-    int level{ 0 };
-    int xp{ 0 };
-    RankId competitiveRank{ RankNone };
-    int competitiveWins{ 0 };
-    RankId wingmanRank{ RankNone };
-    int wingmanWins{ 0 };
-    DangerZoneRankId dangerZoneRank{ DangerZoneRankNone };
-    int dangerZoneWins{ 0 };
-};
-
-void ApplyServiceProfile(const ServiceProfile &profile);
 
 // for Platform::Print calls
 enum LogOutput
@@ -80,6 +59,9 @@ public:
     // coordinator through the separately configured Source RCON listener.
     bool m_gcmmEnabled{ false };
 
+    uint32_t m_version{ 1 };
+    std::string m_updatesServer;
+
     std::string m_rconBindAddress{ "127.0.0.1" };
     uint16_t m_rconPort{ 37016 };
     std::string m_rconPassword;
@@ -110,19 +92,6 @@ public:
     int m_commendedLeader{ 0 };
     int m_level{ 0 };
     int m_xp{ 0 };
-
-    uint32_t m_gcVersion{ 1 };
-    std::string m_updatesServerUrl;
-
-    struct ServerEntry
-    {
-        std::string name;
-        std::string url;
-        std::string inventoryUrl;
-        std::string token;
-        int priority{ 0 };
-    };
-    std::vector<ServerEntry> m_servers;
 
 private:
     friend const GCConfig &GetConfig();

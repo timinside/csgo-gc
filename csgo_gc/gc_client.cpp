@@ -10,7 +10,7 @@
 #include "music_kit.h"
 #include "networking_shared.h"
 #include "random.h"
-#include "service_state.h"
+#include "update_check.h"
 
 #include <cerrno>
 #include <cmath>
@@ -1383,7 +1383,7 @@ void ClientGC::HandleMessage(uint32_t type, const void *data, uint32_t size)
 
 void ClientGC::HandlePartyRegister(GCMessageRead &messageRead)
 {
-    if (ServiceState::Instance().Blocked()) return;
+    if (UpdateCheck::Instance().Blocked()) return;
     CMsgGCCStrike15_v2_Party_Register request;
     if (!messageRead.ReadProtobuf(request))
     {
@@ -1420,7 +1420,7 @@ void ClientGC::IgnorePartyUnregister(GCMessageRead &messageRead)
 
 void ClientGC::HandlePartySearch(GCMessageRead &messageRead)
 {
-    if (ServiceState::Instance().Blocked()) return;
+    if (UpdateCheck::Instance().Blocked()) return;
     CMsgGCCStrike15_v2_Party_Search request;
     if (!messageRead.ReadProtobuf(request) || messageRead.JobId() == JobIdInvalid)
     {
@@ -1964,12 +1964,10 @@ void ClientGC::BuildMatchmakingHello(CMsgGCCStrike15_v2_MatchmakingGC2ClientHell
 
     message.mutable_global_stats()->set_main_post_url("");
 
-    if (const uint32_t forcedVersion = ServiceState::Instance().ForcedAppIdVersion())
+    if (const uint32_t forcedVersion = UpdateCheck::Instance().ForcedAppIdVersion())
     {
         message.mutable_global_stats()->set_required_appid_version(forcedVersion);
     }
-    // Do not set required_appid_version fields: archived clients interpret them as a minimum build
-    // and show "Game update required" when the advertised version is newer than their own.
     message.mutable_global_stats()->set_pricesheet_version(PriceSheetVersion);
     message.mutable_global_stats()->set_twitch_streams_version(2);
     message.mutable_global_stats()->set_active_tournament_eventid(20);
@@ -2152,13 +2150,12 @@ void ClientGC::OnClientHello(GCMessageRead &messageRead)
     // however we have everything at our fingertips so send it right away
     SendMessageToGame(false, k_EMsgGCCStrike15_v2_MatchmakingGC2ClientHello, mmHello);
 
-    if (ServiceState::Instance().ConnectionError() && !m_serviceBlockReported)
+    if (UpdateCheck::Instance().ConnectionError() && !m_updateBlockReported)
     {
-        m_serviceBlockReported = true;
+        m_updateBlockReported = true;
         CMsgConnectionStatus status;
         status.set_status(GCConnectionStatus_NO_SESSION);
         SendMessageToGame(false, k_EMsgGCClientConnectionStatus, status);
-        Platform::Print("Service: configured server unreachable, reported NO_SESSION\n");
     }
 
     // send all ranks here as well, it's a bit back and forth with real gc

@@ -18,11 +18,10 @@
 #include "mm_probe.h"
 #include "watch_passthrough.h"
 #include "gcmm_native.h"
+#include "update_check.h"
 #include "panorama.h"
 #include "platform.h"
 #include "rcon_server.h"
-#include "service_client.h"
-#include "service_state.h"
 #include "saved_item_shuffles.h"
 #include <funchook.h>
 #include <ctime>
@@ -758,7 +757,7 @@ public:
                 return;
             }
 
-            ServiceClient::Initialize(steamId);
+            UpdateCheck::Instance().Run();
 
             s_clientGC = new GCWrapper<ClientGC, NetworkingClient>{
                 networkingMessages, pipe, user, steamId };

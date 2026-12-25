@@ -182,24 +182,20 @@ KeyValueFileResult KeyValue::ParseFromFileDetailed(const char *path)
         return result;
     }
 
-    return ParseFromString(data);
-}
-
-KeyValueFileResult KeyValue::ParseFromString(std::string_view data)
-{
+    std::string_view dataView{ data };
     constexpr std::string_view Utf8Bom{ "\xef\xbb\xbf", 3 };
-    if (data.starts_with(Utf8Bom))
+    if (dataView.starts_with(Utf8Bom))
     {
-        data.remove_prefix(Utf8Bom.size());
+        dataView.remove_prefix(Utf8Bom.size());
     }
 
-    if (data.empty())
+    if (dataView.empty())
     {
         return KeyValueFileResult::Empty;
     }
 
     KeyValue parsed{ m_name };
-    KeyValueParser parser{ data };
+    KeyValueParser parser{ dataView };
     if (!parsed.Parse(parser))
     {
         return KeyValueFileResult::InvalidFormat;

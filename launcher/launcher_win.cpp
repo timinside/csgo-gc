@@ -182,6 +182,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         _wputenv_s(L"PATH", replacePath.c_str());
     }
 
+    // Decide whether to load csgo_gc before touching its DLL. In vanilla mode
+    // we skip InstallGC entirely, so no Steam hooks, RCON or steam.inf rewrite.
     std::string filteredCmdLine{ lpCmdLine ? lpCmdLine : "" };
     const GCLaunch::Options launchOptions = GCLaunch::ParseWindowsCommandLine(filteredCmdLine);
     const bool loadGc = launchOptions.gcOverride >= 0
