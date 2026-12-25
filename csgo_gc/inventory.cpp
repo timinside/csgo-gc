@@ -158,7 +158,7 @@ Inventory::Inventory(uint64_t steamId)
     if (service.ProfileActive())
     {
         m_serverInventory = true;
-        m_storagePath = "csgo_gc/inventory_server.txt";
+        m_storagePath = "csgo_gc/inventory_server_" + std::to_string(m_steamId) + ".txt";
         const std::string data = service.InventoryData();
         if (!data.empty())
         {
