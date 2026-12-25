@@ -208,8 +208,18 @@ void ClientGC::PublishGCMMHello()
 void ClientGC::HandleMatchmakingStart(GCMessageRead &messageRead)
 {
     CMsgGCCStrike15_v2_MatchmakingStart request;
-    if (!messageRead.ReadProtobuf(request) || !GetConfig().m_gcmmEnabled) return;
-    if (UpdateCheck::Instance().Blocked()) return;
+    if (!messageRead.ReadProtobuf(request)) return;
+    if (UpdateCheck::Instance().Blocked())
+    {
+        if (UpdateCheck::Instance().ConnectionError())
+        {
+            CMsgConnectionStatus status;
+            status.set_status(GCConnectionStatus_NO_SESSION);
+            SendMessageToGame(false, k_EMsgGCClientConnectionStatus, status);
+        }
+        return;
+    }
+    if (!GetConfig().m_gcmmEnabled) return;
     std::unordered_set<uint32_t> accounts;
     bool includesLocal = false;
     for (uint32_t account : request.account_ids())
