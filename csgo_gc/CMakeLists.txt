@@ -105,6 +105,8 @@ target_link_libraries(legacy_tournaments PRIVATE csgo_gc_protobufs)
 
 target_link_libraries(csgo_gc PRIVATE
     legacy_tournaments
+    MbedTLS::mbedtls
+    MbedTLS::mbedx509
     MbedTLS::mbedcrypto
     csgo_gc_protobufs
     funchook-static
@@ -131,7 +133,7 @@ endif()
 if (BUILD_TESTING)
     add_executable(gcmm_native_tests gcmm_native_tests.cpp gcmm_reservation.cpp config.cpp keyvalue.cpp)
     target_precompile_headers(gcmm_native_tests PRIVATE stdafx.h)
-    target_link_libraries(gcmm_native_tests PRIVATE MbedTLS::mbedcrypto csgo_gc_protobufs Threads::Threads)
+    target_link_libraries(gcmm_native_tests PRIVATE MbedTLS::mbedtls MbedTLS::mbedx509 MbedTLS::mbedcrypto csgo_gc_protobufs Threads::Threads)
     if (MSVC)
         target_compile_definitions(gcmm_native_tests PRIVATE _CRT_SECURE_NO_WARNINGS)
     endif()
@@ -177,6 +179,8 @@ if (BUILD_TESTING)
     target_precompile_headers(gc_message_tests PRIVATE stdafx.h)
     target_link_libraries(gc_message_tests PRIVATE
         legacy_tournaments
+        MbedTLS::mbedtls
+        MbedTLS::mbedx509
         MbedTLS::mbedcrypto
         csgo_gc_protobufs
         steam_api
